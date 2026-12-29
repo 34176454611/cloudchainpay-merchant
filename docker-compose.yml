@@ -1,0 +1,23 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    environment:
+      PORT: "8080"
+      PORTAL_USERNAME: ${PORTAL_USERNAME:-merchant}
+      PORTAL_PASSWORD: ${PORTAL_PASSWORD:?Set PORTAL_PASSWORD in .env}
+      CLOUDCHAINPAY_API_BASE_URL: ${CLOUDCHAINPAY_API_BASE_URL:-http://host.docker.internal:8000}
+      CLOUDCHAINPAY_API_KEY: ${CLOUDCHAINPAY_API_KEY:-}
+      CLOUDCHAINPAY_MERCHANT_ID: ${CLOUDCHAINPAY_MERCHANT_ID:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:3000:80"
+    restart: unless-stopped

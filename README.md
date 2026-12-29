@@ -7,6 +7,24 @@ Independent merchant portal for CloudChainPay.
 - Backend: Java 21, Spring Boot 3.4
 - Core payment and merchant data remain owned by `cloudchainpay-api`; this portal calls its REST API.
 
+## Local Docker preview
+
+The merchant portal can be started separately from the core API:
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` and set a unique `PORTAL_PASSWORD`. If the core API is running locally on port 8000, set its merchant API key and exact Merchant ID in the same file. Then run:
+
+```bash
+docker compose up --build
+```
+
+Open `http://localhost:3000`. The frontend is bound to localhost only; the backend is reachable through the internal Compose network and is not published as a host port. The default core API URL uses `host.docker.internal:8000` to reach an API running on the host. If the API is unavailable or its credentials are blank, the portal shell and health endpoint can start, but upstream merchant/payment operations will not work.
+
+Stop with `docker compose down`. This preview setup does not deploy the core API, PostgreSQL, or any public internet service.
+
 ## Development
 
 ### Backend
