@@ -42,3 +42,31 @@ jobs:
         run: docker build -t cloudchainpay-merchant-backend:ci ./backend
       - name: Build frontend Docker image
         run: docker build -t cloudchainpay-merchant-frontend:ci ./frontend
+      - name: Smoke test Docker Compose runtime
+        env:
+          PORTAL_PASSWORD: ci-only-password
+        run: |
+          set -euo pipefail
+          cp .env.example .env
+          cleanup() {
+            docker compose logs || true
+            docker compose down -v || true
+          }
+          trap cleanup EXIT
+          docker compose up -d --build
+          ready=0
+          for attempt in $(seq 1 60); do
+            if curl --silent --show-error --fail http://127.0.0.1:3000/api/health >/tmp/merchant-health.json; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "Merchant portal did not become ready within 120 seconds"
+            exit 1
+          fi
+          grep -q '"status":"ok"' /tmp/merchant-health.json
+          curl --silent --show-error --fail http://127.0.0.1:3000/ -o /tmp/merchant-index.html
+          auth_status=$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:3000/api/portal/merchant)
+          test "$auth_status" = "401"
