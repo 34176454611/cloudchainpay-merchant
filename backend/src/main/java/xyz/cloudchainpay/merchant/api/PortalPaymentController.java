@@ -1,5 +1,6 @@
 package xyz.cloudchainpay.merchant.api;
 
+import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,21 +20,31 @@ public class PortalPaymentController {
         this.client = cloudChainPayRestClient;
     }
 
-    @GetMapping("/{paymentId}")
-    public Map<?, ?> payment(@PathVariable String paymentId) {
+    private String validatePaymentId(String paymentId) {
         if (paymentId == null || !paymentId.matches("[A-Za-z0-9:_-]{1,128}")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid payment ID");
         }
+        return paymentId;
+    }
+
+    private ResponseStatusException upstreamError(HttpClientErrorException ex, String operation) {
+        if (ex.getStatusCode() == HttpStatus.NOT_FOUND) {
+            return new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment was not found");
+        }
+        return new ResponseStatusException(ex.getStatusCode(), "Core API rejected the " + operation);
+    }
+
+    @GetMapping("/{paymentId}")
+    public Map<?, ?> payment(@PathVariable String paymentId) {
+        validatePaymentId(paymentId);
         try {
             Map<?, ?> result = client.get()
                 .uri("/api/v1/payments/{paymentId}", paymentId)
                 .retrieve()
                 .body(Map.class);
             return result == null ? Map.of() : result;
-        } catch (HttpClientErrorException.NotFound ex) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment was not found");
         } catch (HttpClientErrorException ex) {
-            throw new ResponseStatusException(ex.getStatusCode(), "Core API rejected the payment lookup");
+            throw upstreamError(ex, "payment lookup");
         } catch (Exception ex) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Core API is unavailable");
         }
@@ -41,19 +52,31 @@ public class PortalPaymentController {
 
     @GetMapping("/{paymentId}/status")
     public Map<?, ?> paymentStatus(@PathVariable String paymentId) {
-        if (paymentId == null || !paymentId.matches("[A-Za-z0-9:_-]{1,128}")) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid payment ID");
-        }
+        validatePaymentId(paymentId);
         try {
             Map<?, ?> result = client.get()
                 .uri("/api/v1/payments/{paymentId}/status", paymentId)
                 .retrieve()
                 .body(Map.class);
             return result == null ? Map.of() : result;
-        } catch (HttpClientErrorException.NotFound ex) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment was not found");
         } catch (HttpClientErrorException ex) {
-            throw new ResponseStatusException(ex.getStatusCode(), "Core API rejected the status lookup");
+            throw upstreamError(ex, "payment status lookup");
+        } catch (Exception ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Core API is unavailable");
+        }
+    }
+
+    @GetMapping("/{paymentId}/verifications")
+    public List<?> paymentVerifications(@PathVariable String paymentId) {
+        validatePaymentId(paymentId);
+        try {
+            List<?> result = client.get()
+                .uri("/api/v1/payments/{paymentId}/verifications", paymentId)
+                .retrieve()
+                .body(List.class);
+            return result == null ? List.of() : result;
+        } catch (HttpClientErrorException ex) {
+            throw upstreamError(ex, "payment verification history lookup");
         } catch (Exception ex) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Core API is unavailable");
         }

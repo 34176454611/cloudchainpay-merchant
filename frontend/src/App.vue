@@ -4,7 +4,7 @@
       <div class="brand"><div class="brand-mark">C</div><div><strong>CloudChainPay</strong><span>MERCHANT</span></div></div>
       <div class="nav-label">WORKSPACE</div>
       <router-link class="nav-item" active-class="active" to="/"><span class="nav-icon">▦</span> Overview</router-link>
-      <a class="nav-item muted"><span class="nav-icon">◫</span> Payments <small>Lookup on overview</small></a>
+      <router-link class="nav-item" active-class="active" to="/payments"><span class="nav-icon">◫</span> Payments</router-link>
       <router-link class="nav-item" active-class="active" to="/receipts"><span class="nav-icon">▤</span> Receipts</router-link>
       <router-link class="nav-item" active-class="active" to="/api-keys"><span class="nav-icon">◇</span> API keys</router-link>
       <a class="nav-item muted"><span class="nav-icon">◎</span> Business profile <small>Coming next</small></a>

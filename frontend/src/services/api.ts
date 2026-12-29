@@ -62,6 +62,7 @@ export const api = {
   upstreamStatus: () => request<UpstreamStatus>('/api/upstream/status'),
   payment: (paymentId: string) => request<Record<string, unknown>>(`/api/portal/payments/${encodeURIComponent(paymentId)}`),
   paymentStatus: (paymentId: string) => request<Record<string, unknown>>(`/api/portal/payments/${encodeURIComponent(paymentId)}/status`),
+  paymentVerifications: (paymentId: string) => request<Record<string, unknown>[]>(`/api/portal/payments/${encodeURIComponent(paymentId)}/verifications`),
   listApiKeys: () => request<ApiKeyRecord[]>('/api/portal/api-keys'),
   createApiKey: (payload: { scopes: string[]; expires_in_seconds?: number }) =>
     request<CreatedApiKey>('/api/portal/api-keys', 'POST', payload),
