@@ -104,6 +104,9 @@ async function createIntent() {
     if (!recipient.value.trim()) throw new Error('Recipient address is required.')
     if (!privateKey.value.trim()) throw new Error('Merchant Ed25519 private key is required.')
     const order = orderReference.value.trim().normalize('NFC')
+    if (order.length < 1 || order.length > 256 || utf8(order).length > 256) {
+      throw new Error('Order reference must contain 1–256 characters and at most 256 UTF-8 bytes.')
+    }
     const choice = selected.value
     const nonce = randomHex(16)
     const now = new Date()
@@ -157,7 +160,9 @@ async function createIntent() {
     const digest = await sha256(concat(utf8('CCP-INTENT-HASH-V1\0'), utf8(canonicalize(intent))))
     const keyId = profile.value.signing_key_id
     const keyIdBytes = utf8(keyId)
-    if (keyIdBytes.length > 128) throw new Error('Signing key ID is invalid.')
+    if (!/^[A-Za-z0-9._:-]{1,128}$/.test(keyId) || keyIdBytes.length > 128) {
+      throw new Error('Signing key ID must contain 1–128 ASCII letters, digits, dots, underscores, colons or hyphens.')
+    }
     const message = concat(utf8('CCP-INTENT-SIGN-V1\0'), digest, new Uint8Array([keyIdBytes.length >> 8, keyIdBytes.length & 255]), keyIdBytes)
     const key = await importSigningKey(privateKey.value)
     const signature = new Uint8Array(await crypto.subtle.sign({ name: 'Ed25519' } as AlgorithmIdentifier, key, arrayBuffer(message)))
