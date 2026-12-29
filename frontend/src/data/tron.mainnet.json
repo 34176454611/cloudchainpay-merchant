@@ -1,0 +1,74 @@
+{
+  "profile_id": "tron.mainnet",
+  "profile_version": "0.1.0",
+  "status": "candidate",
+  "network_name": "TRON Mainnet",
+  "chain_ref": "tron:728126428",
+  "network_identity": {
+    "namespace": "tron",
+    "chain_id": 728126428,
+    "genesis_hash": "00000000000000001ebf88508a03865c71d452e25f4d51194196a1d22b6653dc",
+    "identity_verification": "partially_verified",
+    "genesis_hash_observations": [
+      {
+        "source": "TRON CAIP-2 namespace proposal",
+        "source_url": "https://namespaces.chainagnostic.org/tron/caip2",
+        "evidence_class": "namespace_registry",
+        "observed_hash": "00000000000000001ebf88508a03865c71d452e25f4d51194196a1d22b6653dc",
+        "retrieved_at": "2026-12-28",
+        "notes": "The draft TRON namespace proposal publishes this mainnet genesis block ID. The final four bytes are 0x2b6653dc, matching the documented eth_chainId value; the namespace proposal remains draft and live node corroboration is outstanding."
+      },
+      {
+        "source": "TRON Protocol TIP-474",
+        "source_url": "https://github.com/tronprotocol/tips/blob/master/tip-474.md",
+        "evidence_class": "protocol_specification",
+        "observed_hash": "00000000000000001ebf88508a03865c71d452e25f4d51194196a1d22b6653dc",
+        "retrieved_at": "2026-12-28",
+        "notes": "Final TIP-474 publishes the full TRON Mainnet genesis block ID and the corresponding eth_chainId derivation. This is a protocol specification, not a live node response."
+      }
+    ]
+  },
+  "transaction_format": {
+    "display_encoding": "64 hexadecimal characters, optional 0x prefix in API input",
+    "raw_length_bytes": 32,
+    "prefix": "optional 0x display prefix; canonical bytes are 32 decoded bytes",
+    "execution_status_source": "GetTransactionInfoById execution receipt; transaction-body lookup alone is insufficient"
+  },
+  "address_format": {
+    "display_encoding": "Base58Check user-facing form or 42-character hex form beginning 41",
+    "canonical_form": "21 decoded bytes: 0x41 network prefix followed by 20 address bytes",
+    "checksum_rule": "Base58Check checksum must be validated when decoding; protocol canonical comparison uses the decoded 21-byte value",
+    "raw_length_bytes": 21,
+    "network_prefix": "0x41"
+  },
+  "event_model": {
+    "model": "TRON TransactionInfo execution receipt logs",
+    "canonical_collection": "TransactionInfo log collection; exact ordering and provider-to-canonical mapping require profile test vectors",
+    "event_index_semantics": "zero-based transaction-local ordinal in the canonicalized receipt log collection; provider-specific index fields MUST NOT be assumed equivalent without verification",
+    "failed_execution_event_handling": "failed execution MUST NOT satisfy payment; contract-call success requires top-level result not FAILED and receipt.result SUCCESS"
+  },
+  "finality_profile": {
+    "mechanism": "TRON solidified receipt / Super Representative confirmation semantics",
+    "acceptance_rule": "Candidate rule: require solidified execution receipt evidence; exact endpoint trust and independent corroboration policy remains unresolved",
+    "reorg_handling": "A receipt from the ordinary TransactionInfo endpoint is provisional; require solidified receipt and define handling of conflicting or unavailable solidified views",
+    "status": "research_required"
+  },
+  "evidence_requirements": {
+    "minimum_evidence_level": null,
+    "minimum_source_independence_level": null,
+    "minimum_distinct_verified_operator_count": null,
+    "required_artifacts": [
+      "transaction",
+      "execution receipt",
+      "containing block reference",
+      "selected log and raw event data"
+    ]
+  },
+  "open_items": [
+    "Corroborate the recorded genesis hash against independently operated live nodes and preserve raw block-0 responses; client/namespace constants alone are not sufficient to freeze network identity.",
+    "Verify exact TransactionInfo log ordering and stable event-index mapping across independent full-node implementations and publish known-answer vectors.",
+    "Specify solidified-receipt acquisition, endpoint trust assumptions, and post-solidification reassessment policy.",
+    "Freeze TRC-20 Asset Profiles, exact contract addresses, decimals, and Transfer decoding.",
+    "Define source-independence thresholds and required evidence artifacts."
+  ]
+}
