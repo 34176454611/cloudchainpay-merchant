@@ -66,4 +66,7 @@ export const api = {
   createApiKey: (payload: { scopes: string[]; expires_in_seconds?: number }) =>
     request<CreatedApiKey>('/api/portal/api-keys', 'POST', payload),
   revokeApiKey: (id: string) => request<void>(`/api/portal/api-keys/${encodeURIComponent(id)}`, 'DELETE'),
+  receipt: (receiptId: string) => request<Record<string, unknown>>(`/api/portal/receipts/${encodeURIComponent(receiptId)}`),
+  verifyReceipt: (receipt: Record<string, unknown>) =>
+    request<Record<string, unknown>>('/api/portal/receipts/verify', 'POST', { receipt }),
 }

@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import DashboardView from '../views/DashboardView.vue'
 import ApiKeysView from '../views/ApiKeysView.vue'
+import ReceiptsView from '../views/ReceiptsView.vue'
 import { hasPortalCredentials } from '../services/api'
 
 const router = createRouter({
@@ -8,11 +9,12 @@ const router = createRouter({
   routes: [
     { path: '/', name: 'dashboard', component: DashboardView },
     { path: '/api-keys', name: 'api-keys', component: ApiKeysView },
+    { path: '/receipts', name: 'receipts', component: ReceiptsView },
   ],
 })
 
 router.beforeEach((to) => {
-  if (to.path === '/api-keys' && !hasPortalCredentials()) {
+  if (to.path !== '/' && !hasPortalCredentials()) {
     return { path: '/', query: { redirect: to.fullPath } }
   }
 })

@@ -6,6 +6,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -24,6 +25,20 @@ class HealthControllerTest {
     @Test
     void apiKeyManagementRequiresPortalAuthentication() throws Exception {
         mvc.perform(get("/api/portal/api-keys"))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void receiptLookupRequiresPortalAuthentication() throws Exception {
+        mvc.perform(get("/api/portal/receipts/00000000-0000-0000-0000-000000000000"))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void receiptVerificationRequiresPortalAuthentication() throws Exception {
+        mvc.perform(post("/api/portal/receipts/verify")
+                .contentType("application/json")
+                .content("{\"receipt\":{}}"))
             .andExpect(status().isUnauthorized());
     }
 }
