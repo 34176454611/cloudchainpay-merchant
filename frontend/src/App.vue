@@ -7,7 +7,7 @@
       <a class="nav-item muted"><span class="nav-icon">◫</span> Payments <small>Lookup on overview</small></a>
       <router-link class="nav-item" active-class="active" to="/receipts"><span class="nav-icon">▤</span> Receipts</router-link>
       <router-link class="nav-item" active-class="active" to="/api-keys"><span class="nav-icon">◇</span> API keys</router-link>
-      <router-link class="nav-item" active-class="active" to="/merchant-profile"><span class="nav-icon">◎</span> Merchant profile</router-link>
+      <a class="nav-item muted"><span class="nav-icon">◎</span> Business profile <small>Coming next</small></a>
       <div class="sidebar-bottom"><div class="avatar">M</div><div><strong>Merchant workspace</strong><span>Portal preview</span></div></div>
     </aside>
     <main class="main"><router-view /></main>

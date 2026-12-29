@@ -2,18 +2,21 @@ import { createRouter, createWebHistory } from 'vue-router'
 import DashboardView from '../views/DashboardView.vue'
 import ApiKeysView from '../views/ApiKeysView.vue'
 import ReceiptsView from '../views/ReceiptsView.vue'
-import MerchantProfileView from '../views/MerchantProfileView.vue'
 import { hasPortalCredentials } from '../services/api'
+
 const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/', name: 'dashboard', component: DashboardView },
     { path: '/api-keys', name: 'api-keys', component: ApiKeysView },
     { path: '/receipts', name: 'receipts', component: ReceiptsView },
-    { path: '/merchant-profile', name: 'merchant-profile', component: MerchantProfileView },
   ],
 })
+
 router.beforeEach((to) => {
-  if (to.path !== '/' && !hasPortalCredentials()) return { path: '/', query: { redirect: to.fullPath } }
+  if (to.path !== '/' && !hasPortalCredentials()) {
+    return { path: '/', query: { redirect: to.fullPath } }
+  }
 })
+
 export default router

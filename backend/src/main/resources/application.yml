@@ -13,7 +13,6 @@ cloudchainpay:
   api:
     base-url: ${CLOUDCHAINPAY_API_BASE_URL:}
     api-key: ${CLOUDCHAINPAY_API_KEY:}
-    merchant-id: ${CLOUDCHAINPAY_MERCHANT_ID:}
 management:
   endpoints:
     web:
