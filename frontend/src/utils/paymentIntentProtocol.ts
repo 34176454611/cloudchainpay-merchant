@@ -36,7 +36,7 @@ async function sha256(data: Uint8Array) {
   return new Uint8Array(await crypto.subtle.digest('SHA-256', arrayBuffer(data)))
 }
 export async function profileHash(document: unknown, kind: 'chain' | 'asset') {
-  const domain = kind === 'chain' ? 'CCP-CHAIN-PROFILE-CONTENT-HASH-V1\\0' : 'CCP-ASSET-PROFILE-CONTENT-HASH-V1\\0'
+  const domain = kind === 'chain' ? 'CCP-CHAIN-PROFILE-CONTENT-HASH-V1\0' : 'CCP-ASSET-PROFILE-CONTENT-HASH-V1\0'
   return hex(await sha256(concat(utf8(domain), utf8(canonicalize(document)))))
 }
 export async function derivePaymentId(merchantId: string, orderReference: string, nonceBytes: Uint8Array) {
@@ -55,7 +55,7 @@ export async function deriveRecipientCommitment(chainRef: string, recipient: str
   )))
 }
 export function amountBaseUnits(value: string, decimals: number) {
-  const match = /^(0|[1-9][0-9]*)(?:\\.([0-9]+))?$/.exec(value.trim())
+  const match = /^(0|[1-9][0-9]*)(?:\.([0-9]+))?$/.exec(value.trim())
   if (!match || (match[2]?.length ?? 0) > decimals) throw new Error(`Amount must be a positive decimal with at most ${decimals} decimal places.`)
   const fraction = (match[2] ?? '').padEnd(decimals, '0')
   const units = BigInt(match[1]) * (10n ** BigInt(decimals)) + BigInt(fraction || '0')
