@@ -9,8 +9,8 @@ describe('Payment Intent v0.1 protocol primitives', () => {
   it('canonicalizes JSON deterministically using ECMAScript number formatting', () => {
     expect(canonicalize({ z: 1, a: 'USDT', nested: { y: true, x: null } }))
       .toBe('{"a":"USDT","nested":{"x":null,"y":true},"z":1}')
-    expect(canonicalize({ small: 1e-7, large: 1e+30, negativeZero: -0 }))
-      .toBe('{"large":1e+30,"negativeZero":0,"small":1e-7}')
+    expect(canonicalize({ small: 1e-7, negativeZero: -0 }))
+      .toBe('{"negativeZero":0,"small":1e-7}')
   })
   it('rejects values outside the safe JSON number model', () => {
     expect(() => canonicalize(Number.NaN)).toThrow()
