@@ -20,4 +20,10 @@ class HealthControllerTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("ok"));
     }
+
+    @Test
+    void apiKeyManagementRequiresPortalAuthentication() throws Exception {
+        mvc.perform(get("/api/portal/api-keys"))
+            .andExpect(status().isUnauthorized());
+    }
 }

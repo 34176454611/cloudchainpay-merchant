@@ -34,6 +34,10 @@ export function clearPortalCredentials() {
   authorization = ''
 }
 
+export function hasPortalCredentials() {
+  return authorization.length > 0
+}
+
 async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (authorization) headers.Authorization = authorization

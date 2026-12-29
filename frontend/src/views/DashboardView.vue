@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { api, setPortalCredentials, clearPortalCredentials, type UpstreamStatus } from '../services/api'
 
+const route = useRoute()
+const router = useRouter()
 const upstream = ref<UpstreamStatus | null>(null)
 const loading = ref(true)
 const error = ref('')
@@ -32,7 +35,10 @@ async function signIn() {
     clearPortalCredentials()
     password.value = ''
     if (needsAuth.value) error.value = 'Incorrect portal username or password.'
+    return
   }
+  const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : ''
+  if (redirect.startsWith('/')) await router.replace(redirect)
 }
 
 async function findPayment() {
@@ -75,7 +81,7 @@ onMounted(loadStatus)
         <pre v-if="payment" class="json-result">{{ JSON.stringify(payment, null, 2) }}</pre>
       </section>
       <div class="section-heading lower"><div><h3>Next in your workspace</h3><p>Core merchant workflows are being added in stages.</p></div></div>
-      <div class="feature-grid"><div class="feature"><span class="feature-icon">↗</span><div><strong>Payments</strong><p>Search intents, inspect payment status and transaction evidence.</p><span class="feature-state">PARTIAL · ID LOOKUP</span></div></div><div class="feature"><span class="feature-icon">⌘</span><div><strong>API credentials</strong><p>Create, rotate and revoke merchant API keys securely.</p><span class="feature-state">IN DEVELOPMENT</span></div></div><div class="feature"><span class="feature-icon">◈</span><div><strong>Merchant profile</strong><p>Review identity and domain-control verification status.</p><span class="feature-state">IN DEVELOPMENT</span></div></div></div>
+      <div class="feature-grid"><div class="feature"><span class="feature-icon">↗</span><div><strong>Payments</strong><p>Search intents, inspect payment status and transaction evidence.</p><span class="feature-state">PARTIAL · ID LOOKUP</span></div></div><div class="feature"><span class="feature-icon">⌘</span><div><strong>API credentials</strong><p>Create, rotate and revoke merchant API keys securely.</p><span class="feature-state">AVAILABLE</span></div></div><div class="feature"><span class="feature-icon">◈</span><div><strong>Merchant profile</strong><p>Review identity and domain-control verification status.</p><span class="feature-state">IN DEVELOPMENT</span></div></div></div>
     </template>
     <footer>CloudChainPay Merchant <span>Independent merchant portal · MVP</span></footer>
   </div>
