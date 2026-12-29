@@ -1,21 +1,15 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import DashboardView from '../views/DashboardView.vue'
-import ApiKeysView from '../views/ApiKeysView.vue'
-import ReceiptsView from '../views/ReceiptsView.vue'
-import PaymentsView from '../views/PaymentsView.vue'
-import PaymentIntentCreateView from '../views/PaymentIntentCreateView.vue'
-import MerchantProfileView from '../views/MerchantProfileView.vue'
 import { hasPortalCredentials } from '../services/api'
 
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', name: 'dashboard', component: DashboardView },
-    { path: '/payments', name: 'payments', component: PaymentsView },
-    { path: '/payments/create', name: 'payment-create', component: PaymentIntentCreateView },
-    { path: '/api-keys', name: 'api-keys', component: ApiKeysView },
-    { path: '/receipts', name: 'receipts', component: ReceiptsView },
-    { path: '/merchant-profile', name: 'merchant-profile', component: MerchantProfileView },
+    { path: '/', name: 'dashboard', component: () => import('../views/DashboardView.vue') },
+    { path: '/payments', name: 'payments', component: () => import('../views/PaymentsView.vue') },
+    { path: '/payments/create', name: 'payment-create', component: () => import('../views/PaymentIntentCreateView.vue') },
+    { path: '/api-keys', name: 'api-keys', component: () => import('../views/ApiKeysView.vue') },
+    { path: '/receipts', name: 'receipts', component: () => import('../views/ReceiptsView.vue') },
+    { path: '/merchant-profile', name: 'merchant-profile', component: () => import('../views/MerchantProfileView.vue') },
   ],
 })
 router.beforeEach((to) => {
