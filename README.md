@@ -12,16 +12,13 @@ Independent merchant portal for CloudChainPay.
 ### Backend
 ```bash
 cd backend
+export PORTAL_USERNAME=merchant
+export PORTAL_PASSWORD='<strong-local-password>'
+export CLOUDCHAINPAY_API_BASE_URL=http://localhost:8000
+export CLOUDCHAINPAY_API_KEY='<merchant-api-key>'
 mvn spring-boot:run
 ```
 Backend health: `http://localhost:8080/api/health`
-
-Optional core API integration (configure on the backend only; never expose API keys to browser code):
-```bash
-export CLOUDCHAINPAY_API_BASE_URL=http://localhost:8000
-export CLOUDCHAINPAY_API_KEY='<merchant-api-key>'
-```
-Upstream readiness: `http://localhost:8080/api/upstream/status`
 
 ### Frontend
 ```bash
@@ -31,5 +28,18 @@ npm run dev
 ```
 Vite proxies `/api` to the backend at `localhost:8080`.
 
-## Current MVP boundary
-The initial dashboard and service connectivity checks are implemented. Payment records, merchant profile, API-key lifecycle UI, and interactive merchant login are not yet enabled. No mock payment data or fabricated identity status is displayed. The existing core API remains the source of truth.
+## Current MVP
+- Dashboard and core API readiness check.
+- Portal HTTP Basic authentication.
+- Payment lookup by payment ID.
+- API key listing, creation (one-time secret display), and revocation through the core API.
+
+## Important integration constraints
+- Core API credentials are configured only on the backend. Never put them in Vite environment variables, browser storage, or client bundles.
+- The core API remains the source of truth; this portal does not duplicate merchant/payment state.
+- The core API currently has no payment collection endpoint, so the portal does not fabricate a payment table.
+- API key management is subject to the core API's `api_key:manage` scope and merchant status gates. A pending or inactive merchant may receive a 403 until the core API's own eligibility requirements are met.
+- The portal's current HTTP Basic account is a single operator credential, not a finished multi-user merchant identity/session system. Do not expose this preview deployment publicly as a production merchant console.
+- Merchant identity and payment verification statuses are never inferred or promoted by the portal.
+
+See `docs/MVP-SCOPE.md` for implementation boundaries.
