@@ -29,6 +29,34 @@ class HealthControllerTest {
     }
 
     @Test
+    void merchantProfileRequiresPortalAuthentication() throws Exception {
+        mvc.perform(get("/api/portal/merchant"))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void paymentLookupAndStatusRequirePortalAuthentication() throws Exception {
+        mvc.perform(get("/api/portal/payments/ccp1_test"))
+            .andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/portal/payments/ccp1_test/status"))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void paymentIntentCreationRequiresPortalAuthentication() throws Exception {
+        mvc.perform(post("/api/portal/payments/intents")
+                .contentType("application/json")
+                .content("{\"intent\":{},\"signature\":{}}"))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void paymentVerificationHistoryRequiresPortalAuthentication() throws Exception {
+        mvc.perform(get("/api/portal/payments/ccp1_test/verifications"))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void receiptLookupRequiresPortalAuthentication() throws Exception {
         mvc.perform(get("/api/portal/receipts/00000000-0000-0000-0000-000000000000"))
             .andExpect(status().isUnauthorized());
