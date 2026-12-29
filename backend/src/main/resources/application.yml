@@ -4,6 +4,11 @@ server:
 spring:
   application:
     name: cloudchainpay-merchant
+  security:
+    user:
+      name: ${PORTAL_USERNAME:merchant}
+      password: ${PORTAL_PASSWORD}
+      roles: MERCHANT
 cloudchainpay:
   api:
     base-url: ${CLOUDCHAINPAY_API_BASE_URL:}
