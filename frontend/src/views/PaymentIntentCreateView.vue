@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api, type MerchantProfile } from '../services/api'
-import { amountBaseUnits, canonicalize, concat, derivePaymentId, deriveRecipientCommitment, hex, profileHash, randomHex, utf8 } from '../utils/paymentIntentProtocol'
+import { amountBaseUnits, arrayBuffer, canonicalize, concat, derivePaymentId, deriveRecipientCommitment, hex, profileHash, randomHex, sha256, utf8 } from '../utils/paymentIntentProtocol'
 import ethereumChain from '../data/eip155.ethereum-mainnet.json'
 import ethereumAsset from '../data/asset.usdt.ethereum.json'
 import tronChain from '../data/tron.mainnet.json'

@@ -29,10 +29,10 @@ function field(tag: number, value: Uint8Array) {
   new DataView(length.buffer).setUint32(0, value.length, false)
   return concat(new Uint8Array([tag]), length, value)
 }
-function arrayBuffer(bytes: Uint8Array): ArrayBuffer {
+export function arrayBuffer(bytes: Uint8Array): ArrayBuffer {
   return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer
 }
-async function sha256(data: Uint8Array) {
+export async function sha256(data: Uint8Array) {
   return new Uint8Array(await crypto.subtle.digest('SHA-256', arrayBuffer(data)))
 }
 export async function profileHash(document: unknown, kind: 'chain' | 'asset') {
