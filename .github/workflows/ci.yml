@@ -38,3 +38,7 @@ jobs:
         working-directory: frontend
       - run: npm test
         working-directory: frontend
+      - name: Build backend Docker image
+        run: docker build -t cloudchainpay-merchant-backend:ci ./backend
+      - name: Build frontend Docker image
+        run: docker build -t cloudchainpay-merchant-frontend:ci ./frontend
