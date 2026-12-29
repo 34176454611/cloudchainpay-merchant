@@ -1,0 +1,19 @@
+server:
+  port: ${PORT:8080}
+  address: 0.0.0.0
+spring:
+  application:
+    name: cloudchainpay-merchant
+cloudchainpay:
+  api:
+    base-url: ${CLOUDCHAINPAY_API_BASE_URL:}
+    api-key: ${CLOUDCHAINPAY_API_KEY:}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
