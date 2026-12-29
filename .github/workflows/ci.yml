@@ -25,6 +25,11 @@ jobs:
           node-version: '22'
       - run: npm install
         working-directory: frontend
+      - name: Report dependency audit findings
+        run: |
+          npm audit --json > npm-audit.json || true
+          node -e "const a=require('./npm-audit.json'); for (const [name,v] of Object.entries(a.vulnerabilities ?? {})) console.log(name + ': severity=' + v.severity + ', direct=' + v.isDirect + ', fix=' + JSON.stringify(v.fixAvailable))"
+        working-directory: frontend
       - run: npm run build
         working-directory: frontend
       - run: npm test
