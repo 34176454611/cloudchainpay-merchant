@@ -3,9 +3,9 @@
     <aside class="sidebar">
       <div class="brand"><div class="brand-mark">C</div><div><strong>CloudChainPay</strong><span>MERCHANT</span></div></div>
       <div class="nav-label">WORKSPACE</div>
-      <a class="nav-item active"><span class="nav-icon">▦</span> Overview</a>
-      <a class="nav-item muted"><span class="nav-icon">◫</span> Payments <small>Coming next</small></a>
-      <a class="nav-item muted"><span class="nav-icon">◇</span> API keys <small>Coming next</small></a>
+      <router-link class="nav-item" active-class="active" to="/"><span class="nav-icon">▦</span> Overview</router-link>
+      <a class="nav-item muted"><span class="nav-icon">◫</span> Payments <small>Lookup on overview</small></a>
+      <router-link class="nav-item" active-class="active" to="/api-keys"><span class="nav-icon">◇</span> API keys</router-link>
       <a class="nav-item muted"><span class="nav-icon">◎</span> Business profile <small>Coming next</small></a>
       <div class="sidebar-bottom"><div class="avatar">M</div><div><strong>Merchant workspace</strong><span>Portal preview</span></div></div>
     </aside>

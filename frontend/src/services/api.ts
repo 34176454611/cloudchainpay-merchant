@@ -5,6 +5,24 @@ export interface UpstreamStatus {
   message?: string
   response?: Record<string, unknown>
 }
+export interface ApiKeyRecord {
+  api_key_id: string
+  api_key_prefix: string
+  scopes: string[]
+  status: string
+  created_at: string
+  expires_at?: string | null
+  revoked_at?: string | null
+  last_used_at?: string | null
+}
+export interface CreatedApiKey {
+  api_key_id: string
+  api_key: string
+  api_key_prefix: string
+  scopes: string[]
+  created_at: string
+  expires_at?: string | null
+}
 
 let authorization = ''
 
@@ -16,21 +34,32 @@ export function clearPortalCredentials() {
   authorization = ''
 }
 
-async function get<T>(path: string): Promise<T> {
+async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (authorization) headers.Authorization = authorization
-  const response = await fetch(path, { headers })
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const response = await fetch(path, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
   if (response.status === 401) throw new Error('AUTH_REQUIRED')
   if (!response.ok) {
-    const body = await response.json().catch(() => ({}))
-    throw new Error(body.detail || body.message || `Request failed (${response.status})`)
+    const result = await response.json().catch(() => ({}))
+    const detail = typeof result.detail === 'string' ? result.detail : result.message
+    throw new Error(detail || `Request failed (${response.status})`)
   }
+  if (response.status === 204) return undefined as T
   return response.json() as Promise<T>
 }
 
 export const api = {
-  health: () => get<HealthResponse>('/api/health'),
-  upstreamStatus: () => get<UpstreamStatus>('/api/upstream/status'),
-  payment: (paymentId: string) => get<Record<string, unknown>>(`/api/portal/payments/${encodeURIComponent(paymentId)}`),
-  paymentStatus: (paymentId: string) => get<Record<string, unknown>>(`/api/portal/payments/${encodeURIComponent(paymentId)}/status`),
+  health: () => request<HealthResponse>('/api/health'),
+  upstreamStatus: () => request<UpstreamStatus>('/api/upstream/status'),
+  payment: (paymentId: string) => request<Record<string, unknown>>(`/api/portal/payments/${encodeURIComponent(paymentId)}`),
+  paymentStatus: (paymentId: string) => request<Record<string, unknown>>(`/api/portal/payments/${encodeURIComponent(paymentId)}/status`),
+  listApiKeys: () => request<ApiKeyRecord[]>('/api/portal/api-keys'),
+  createApiKey: (payload: { scopes: string[]; expires_in_seconds?: number }) =>
+    request<CreatedApiKey>('/api/portal/api-keys', 'POST', payload),
+  revokeApiKey: (id: string) => request<void>(`/api/portal/api-keys/${encodeURIComponent(id)}`, 'DELETE'),
 }
