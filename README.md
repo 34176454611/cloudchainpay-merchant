@@ -33,11 +33,15 @@ Vite proxies `/api` to the backend at `localhost:8080`.
 - Portal HTTP Basic authentication.
 - Payment lookup by payment ID.
 - API key listing, creation (one-time secret display), and revocation through the core API.
+- Receipt lookup by receipt UUID, scoped to the authenticated merchant by the core API.
+- Portable receipt verification through the core API, including its explicit check statuses and limitations.
 
 ## Important integration constraints
 - Core API credentials are configured only on the backend. Never put them in Vite environment variables, browser storage, or client bundles.
 - The core API remains the source of truth; this portal does not duplicate merchant/payment state.
 - The core API currently has no payment collection endpoint, so the portal does not fabricate a payment table.
+- Receipt verification can legitimately return `INDETERMINATE`; the portal displays the upstream result without promoting it to verified.
+- Receipt lookup requires the upstream API key to have `receipt:read`. Verification uses the core API receipt verifier.
 - API key management is subject to the core API's `api_key:manage` scope and merchant status gates. A pending or inactive merchant may receive a 403 until the core API's own eligibility requirements are met.
 - The portal's current HTTP Basic account is a single operator credential, not a finished multi-user merchant identity/session system. Do not expose this preview deployment publicly as a production merchant console.
 - Merchant identity and payment verification statuses are never inferred or promoted by the portal.
